@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Divider,
   List,
@@ -8,13 +8,20 @@ import {
 } from "@mui/material";
 
 import "./styles.css";
-import models from "../../modelData/models";
+import fetchModel from "../../lib/fetchModelData";
 import { Link } from "react-router-dom";
-/**
- * Define UserList, a React component of Project 4.
- */
+
 function UserList() {
-  const users = models.userListModel();
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetchModel("/user/list").then((data) => {
+      if (data) {
+        setUsers(data);
+      }
+    });
+  }, []);
+
   return (
     <div>
       <Typography variant="h6" sx={{ p: 2, color: "#1976d2", fontWeight: "bold" }}>
