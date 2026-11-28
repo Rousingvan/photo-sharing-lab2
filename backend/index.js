@@ -1,3 +1,5 @@
+Buffer.poolSize = 0;
+
 const express = require("express");
 const app = express();
 const cors = require("cors");
@@ -15,6 +17,7 @@ app.use("/user", UserRouter);
 app.use("/api/photo", PhotoRouter);
 app.use("/photosOfUser", PhotoRouter);
 app.use("/", PhotoRouter);
+
 app.get("/", (request, response) => {
   response.send({ message: "Hello from photo-sharing app API!" });
 });
