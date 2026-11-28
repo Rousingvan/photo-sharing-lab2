@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardMedia,
@@ -10,14 +10,21 @@ import {
 
 import "./styles.css";
 import { Link, useParams } from "react-router-dom";
-import models from "../../modelData/models"; // 1. Bổ sung import models
+import fetchModel from "../../lib/fetchModelData";
 
-/**
- * Define UserPhotos, a React component of Project 4.
- */
 function UserPhotos() {
   const { userId } = useParams();
-  const photos = models.photoOfUserModel(userId);
+  const [photos, setPhotos] = useState([]);
+
+  useEffect(() => {
+    fetchModel(`/photosOfUser/${userId}`).then((data) => {
+      if (data) {
+        setPhotos(data);
+      } else {
+        setPhotos([]);
+      }
+    });
+  }, [userId]);
 
   const formatDateTime = (isoString) => {
     if (!isoString) return "";
@@ -25,7 +32,6 @@ function UserPhotos() {
     return date.toLocaleString();
   };
 
-  // Kiểm tra nếu user này chưa có ảnh nào
   if (!photos || photos.length === 0) {
     return (
       <Typography variant="h6" sx={{ p: 2 }}>
@@ -44,7 +50,7 @@ function UserPhotos() {
             Posted on: {formatDateTime(photo.date_time)}
           </Typography>
 
-          {/* Hiển thị ảnh (Lấy từ thư mục src/images) */}
+          {/* Hiển thị ảnh */}
           <CardMedia
             component="img"
             image={`/images/${photo.file_name}`}
@@ -64,14 +70,15 @@ function UserPhotos() {
             {photo.comments && photo.comments.length > 0 ? (
               photo.comments.map((c) => (
                 <Box key={c._id} sx={{ mb: 1.5, p: 1, bgcolor: "#f5f5f5", borderRadius: 1 }}>
-                  {/* Tên người comment là một link dẫn sang trang cá nhân của họ */}
-                  <Typography
-                    component={Link}
-                    to={`/users/${c.user._id}`}
-                    sx={{ fontWeight: "bold", color: "#1976d2", textDecoration: "none" }}
-                  >
-                    {c.user.first_name} {c.user.last_name}
-                  </Typography>
+                  {c.user && (
+                    <Typography
+                      component={Link}
+                      to={`/users/${c.user._id}`}
+                      sx={{ fontWeight: "bold", color: "#1976d2", textDecoration: "none" }}
+                    >
+                      {c.user.first_name} {c.user.last_name}
+                    </Typography>
+                  )}
 
                   {/* Ngày giờ comment */}
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
