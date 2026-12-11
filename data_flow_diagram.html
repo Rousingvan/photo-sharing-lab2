@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap" id="flow-tabs">
+        <button data-flow="comment" class="flow-btn px-2.5 py-1 rounded font-medium border transition-colors">
+          1. Thêm bình luận
+        </button>
+        <button data-flow="login" class="flow-btn px-2.5 py-1 rounded font-medium border transition-colors">
+          2. Đăng nhập &amp; Session
+        </button>
+        <button data-flow="view" class="flow-btn px-2.5 py-1 rounded font-medium border transition-colors">
+          3. Lấy ảnh &amp; Bình luận
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="prev-step" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80">
+          ← Trước
+        </button>
+        <span id="step-indicator" class="font-mono tabular-nums px-1.5 text-[var(--muted-foreground)]">1/5</span>
+        <button id="next-step" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">
+          Bước tiếp →
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Layer Architecture Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+      <!-- Column 1: Frontend React -->
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1.5">
+        <div class="font-semibold text-[var(--muted-foreground)] flex items-center justify-between border-b border-[var(--card-border)] pb-1">
+          <span>FRONTEND (React)</span>
+          <span class="font-mono">:3000</span>
+        </div>
+        <div id="node-app" data-node="app" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">App.js</div>
+          <div class="text-[var(--muted-foreground)]">State: currentUser</div>
+        </div>
+        <div id="node-login" data-node="login" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">LoginRegister</div>
+          <div class="text-[var(--muted-foreground)]">POST /admin/login</div>
+        </div>
+        <div id="node-photos" data-node="photos" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">UserPhotos</div>
+          <div class="text-[var(--muted-foreground)]">photos, commentTexts</div>
+        </div>
+        <div id="node-fetch" data-node="fetch" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">fetchModelData.js</div>
+          <div class="text-[var(--muted-foreground)]">GET + credentials</div>
+        </div>
+      </div>
+
+      <!-- Column 2: Gateway & Session -->
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1.5">
+        <div class="font-semibold text-[var(--muted-foreground)] flex items-center justify-between border-b border-[var(--card-border)] pb-1">
+          <span>CỬA NGÕ EXPRESS</span>
+          <span class="font-mono">:8081</span>
+        </div>
+        <div id="node-index" data-node="index" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">backend/index.js</div>
+          <div class="text-[var(--muted-foreground)]">cors + express.json()</div>
+        </div>
+        <div id="node-session" data-node="session" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">express-session</div>
+          <div class="text-[var(--muted-foreground)]">Cookie connect.sid ↔ RAM</div>
+        </div>
+        <div id="node-auth" data-node="auth" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">requireAuth</div>
+          <div class="text-[var(--muted-foreground)]">Chặn 401 nếu chưa login</div>
+        </div>
+      </div>
+
+      <!-- Column 3: Backend Routers -->
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1.5">
+        <div class="font-semibold text-[var(--muted-foreground)] flex items-center justify-between border-b border-[var(--card-border)] pb-1">
+          <span>ROUTER API</span>
+          <span>Logic</span>
+        </div>
+        <div id="node-admin-router" data-node="admin-router" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">AdminRouter.js</div>
+          <div class="text-[var(--muted-foreground)]">/login, /logout</div>
+        </div>
+        <div id="node-photo-router" data-node="photo-router" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">PhotoRouter.js</div>
+          <div class="text-[var(--muted-foreground)]">GET ảnh &amp; POST comment</div>
+        </div>
+        <div id="node-user-router" data-node="user-router" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">UserRouter.js</div>
+          <div class="text-[var(--muted-foreground)]">/user/list, /user/:id</div>
+        </div>
+      </div>
+
+      <!-- Column 4: Models & MongoDB -->
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1.5">
+        <div class="font-semibold text-[var(--muted-foreground)] flex items-center justify-between border-b border-[var(--card-border)] pb-1">
+          <span>MODEL &amp; DB</span>
+          <span>MongoDB</span>
+        </div>
+        <div id="node-user-model" data-node="user-model" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">db/userModel.js</div>
+          <div class="text-[var(--muted-foreground)]">_id, login_name, tên</div>
+        </div>
+        <div id="node-photo-model" data-node="photo-model" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">db/photoModel.js</div>
+          <div class="text-[var(--muted-foreground)]">file_name, comments[]</div>
+        </div>
+        <div id="node-static-img" data-node="static-img" class="node-box cursor-pointer rounded border border-[var(--card-border)] px-2 py-1.5 transition-all">
+          <div class="font-mono font-semibold">backend/images/</div>
+          <div class="text-[var(--muted-foreground)]">File ảnh tĩnh (.jpg)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Step Packet Detail Bar -->
+    <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-3 py-2 text-xs space-y-1">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="detail-title" class="font-semibold text-[var(--foreground)]"></span>
+        <span id="detail-route" class="font-mono px-2 py-0.5 rounded border border-[var(--card-border)] text-[var(--primary)]"></span>
+      </div>
+      <div id="detail-desc" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+      <div id="detail-payload" class="font-mono text-[var(--code-foreground)] pt-0.5 break-all"></div>
+    </div>
+  </div>
+
+  <script>
+    const flows = {
+      comment: [
+        {
+          active: ["photos"],
+          title: "Bước 1: Người dùng gõ & bấm Gửi ở UserPhotos/index.jsx",
+          route: "UserPhotos → fetch()",
+          desc: "Lấy chữ trong state commentTexts[photo._id] đóng gói thành JSON gửi lên Backend kèm cookie phiên đăng nhập.",
+          payload: 'POST /commentsOfPhoto/:photo_id | credentials: "include" | body: { comment: "Ảnh đẹp!" }'
+        },
+        {
+          active: ["index", "session", "auth"],
+          title: "Bước 2: Đi qua cổng kiểm soát backend/index.js",
+          route: "express.json() → session → requireAuth",
+          desc: "express.json() giải mã req.body; express-session đọc cookie connect.sid để tìm req.session.user; requireAuth thấy đã đăng nhập nên cho đi tiếp.",
+          payload: "req.body = { comment: 'Ảnh đẹp!' } | req.session.user = { _id: '6b17...', login_name: 'took' }"
+        },
+        {
+          active: ["photo-router"],
+          title: "Bước 3: Xử lý nghiệp vụ tại routes/PhotoRouter.js",
+          route: "POST /commentsOfPhoto/:photo_id",
+          desc: "Kiểm tra comment không rỗng (nếu rỗng trả 400). Ghép comment + date_time hiện tại + user_id lấy trực tiếp từ req.session.user._id.",
+          payload: "newComment = { comment: 'Ảnh đẹp!', date_time: new Date(), user_id: request.session.user._id }"
+        },
+        {
+          active: ["photo-model"],
+          title: "Bước 4: Lưu xuống MongoDB qua db/photoModel.js",
+          route: "photo.comments.push() → photo.save()",
+          desc: "Mongoose kiểm tra khớp commentSchema trong photoModel.js rồi ghi bình luận mới vào mảng comments của bức ảnh trong MongoDB.",
+          payload: "MongoDB Photos.comments += { _id, comment, date_time, user_id } → Trả HTTP 200 OK"
+        },
+        {
+          active: ["photos", "fetch", "photo-router"],
+          title: "Bước 5: Cập nhật giao diện ngay lập tức không cần F5",
+          route: "fetchModel('/photosOfUser/' + userId) → setPhotos()",
+          desc: "Nhận 200 OK, UserPhotos xóa trắng ô nhập và gọi fetchModel lấy lại danh sách ảnh (đã ghép tên first_name, last_name) để vẽ lại màn hình.",
+          payload: "setCommentTexts({ [photoId]: '' }) → setPhotos(updatedPhotos)"
+        }
+      ],
+      login: [
+        {
+          active: ["login"],
+          title: "Bước 1: Nhập login_name ở LoginRegister/index.jsx",
+          route: "<form onSubmit={handlLogin}>",
+          desc: "Khi bấm nút Login (type='submit' nằm trong form), Frontend gọi fetch gửi login_name kèm credentials: 'include' để sẵn sàng nhận cookie.",
+          payload: 'POST /admin/login | body: { login_name: "took" }'
+        },
+        {
+          active: ["index", "auth"],
+          title: "Bước 2: requireAuth mở cổng riêng cho /admin/login",
+          route: "openPaths.includes('/admin/login')",
+          desc: "Vì '/admin/login' nằm trong openPaths của backend/index.js nên requireAuth cho phép đi qua dù chưa có session.",
+          payload: "openPaths = ['/admin/login', '/admin/logout'] → next()"
+        },
+        {
+          active: ["admin-router", "user-model"],
+          title: "Bước 3: AdminRouter.js tra cứu User trong MongoDB",
+          route: "User.findOne({ login_name })",
+          desc: "AdminRouter gọi userModel.js tìm user có login_name = 'took'. Nếu không có trả 400 Invalid user.",
+          payload: "user = { _id: '6b17...', first_name: 'Peregrin', last_name: 'Took', login_name: 'took' }"
+        },
+        {
+          active: ["admin-router", "session"],
+          title: "Bước 4: Cất user vào RAM Server & cấp Cookie connect.sid",
+          route: "req.session.user = userSession",
+          desc: "Server lưu userSession vào RAM và gửi header Set-Cookie: connect.sid về trình duyệt. Từ giờ mọi request sau đều tự mang thẻ này!",
+          payload: "RAM Session[connect.sid] = { _id, first_name, last_name, login_name }"
+        },
+        {
+          active: ["login", "app"],
+          title: "Bước 5: Truyền dữ liệu từ LoginRegister lên App.js (Props callback)",
+          route: "onLoginSuccess(data) → setCurrentUser(user)",
+          desc: "App.js nhận user, truyền currentUser xuống TopBar (hiện tên + nút Logout), bật UserList bên trái và chuyển trang sang UserDetail.",
+          payload: "App.js: currentUser = data → <TopBar currentUser={...} /> & <UserList />"
+        }
+      ],
+      view: [
+        {
+          active: ["photos", "fetch"],
+          title: "Bước 1: Mở trang ảnh /photos/:userId",
+          route: "useParams() → fetchModelData.js",
+          desc: "UserPhotos lấy userId từ URL rồi nhờ hàm dùng chung fetchModel('/photosOfUser/' + userId) gửi GET kèm cookie connect.sid.",
+          payload: 'GET /photosOfUser/:id | credentials: "include"'
+        },
+        {
+          active: ["index", "session", "auth"],
+          title: "Bước 2: Kiểm tra thẻ đăng nhập tại backend/index.js",
+          route: "session → requireAuth",
+          desc: "Nếu chưa đăng nhập (không có req.session.user), chặn ngay bằng 401 Unauthorized. Nếu hợp lệ, chuyển tới PhotoRouter.",
+          payload: "req.session.user tồn tại → Cho qua tới PhotoRouter"
+        },
+        {
+          active: ["photo-router", "photo-model", "user-model"],
+          title: "Bước 3: PhotoRouter ghép Ảnh + Tên người bình luận",
+          route: "Photo.find() + User.findById()",
+          desc: "Trong DB mỗi comment chỉ lưu user_id. PhotoRouter tra thêm User.findById(comment.user_id) để ghép object user { _id, first_name, last_name }.",
+          payload: "assemComments: [{ _id, comment, date_time, user: { _id, first_name, last_name } }]"
+        },
+        {
+          active: ["photos", "static-img"],
+          title: "Bước 4: Render danh sách Card ảnh & tải file ảnh tĩnh",
+          route: "<CardMedia image={'/images/' + photo.file_name} />",
+          desc: "UserPhotos nhận mảng JSON vào state photos để vẽ bình luận, còn thẻ <img> tải file ảnh thật từ thư mục backend/images/ (cũng qua requireAuth).",
+          payload: "GET /images/took1.jpg → Hiển thị ảnh + danh sách bình luận"
+        }
+      ]
+    };
+
+    let currentFlow = "comment";
+    let currentStep = 0;
+
+    function render() {
+      const steps = flows[currentFlow];
+      const step = steps[currentStep];
+
+      // Update tabs
+      document.querySelectorAll(".flow-btn").forEach((btn) => {
+        const active = btn.dataset.flow === currentFlow;
+        btn.style.backgroundColor = active ? "var(--primary)" : "var(--card)";
+        btn.style.color = active ? "var(--primary-foreground)" : "var(--foreground)";
+        btn.style.borderColor = active ? "var(--primary)" : "var(--card-border)";
+      });
+
+      // Update step counter
+      document.getElementById("step-indicator").textContent = `${currentStep + 1}/${steps.length}`;
+
+      // Highlight active file nodes
+      document.querySelectorAll(".node-box").forEach((box) => {
+        const isActive = step.active.includes(box.dataset.node);
+        box.style.borderColor = isActive ? "var(--primary)" : "var(--card-border)";
+        box.style.boxShadow = isActive ? "0 0 0 1.5px var(--primary)" : "none";
+        box.style.opacity = isActive ? "1" : "0.55";
+      });
+
+      // Update detail bar
+      document.getElementById("detail-title").textContent = step.title;
+      document.getElementById("detail-route").textContent = step.route;
+      document.getElementById("detail-desc").textContent = step.desc;
+      document.getElementById("detail-payload").textContent = "📦 Dữ liệu: " + step.payload;
+    }
+
+    document.querySelectorAll(".flow-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFlow = btn.dataset.flow;
+        currentStep = 0;
+        render();
+      });
+    });
+
+    document.getElementById("prev-step").addEventListener("click", () => {
+      const len = flows[currentFlow].length;
+      currentStep = (currentStep - 1 + len) % len;
+      render();
+    });
+
+    document.getElementById("next-step").addEventListener("click", () => {
+      const len = flows[currentFlow].length;
+      currentStep = (currentStep + 1) % len;
+      render();
+    });
+
+    // Clicking any file node jumps to the first step in the current flow (or across flows) that uses it
+    document.querySelectorAll(".node-box").forEach((box) => {
+      box.addEventListener("click", () => {
+        const nodeId = box.dataset.node;
+        const idxInCurrent = flows[currentFlow].findIndex((s) => s.active.includes(nodeId));
+        if (idxInCurrent !== -1) {
+          currentStep = idxInCurrent;
+          render();
+          return;
+        }
+        for (const key of Object.keys(flows)) {
+          const idx = flows[key].findIndex((s) => s.active.includes(nodeId));
+          if (idx !== -1) {
+            currentFlow = key;
+            currentStep = idx;
+            render();
+            return;
+          }
+        }
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

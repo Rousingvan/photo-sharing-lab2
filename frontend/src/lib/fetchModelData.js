@@ -6,14 +6,16 @@
  */
 
 const BACKEND_URL =
-  typeof window !== "undefined" && window.location.origin.includes("--3000")
-    ? window.location.origin.replace("--3000", "--8081")
+  typeof window !== "undefined" && window.location.origin.includes("-3000.")
+    ? window.location.origin.replace("-3000.", "-8081.")
     : "http://localhost:8081";
 
 async function fetchModel(url) {
   try {
     const fullUrl = url.startsWith("http") ? url : `${BACKEND_URL}${url}`;
-    const response = await fetch(fullUrl);
+    const response = await fetch(fullUrl, {
+      credentials: "include"
+    });
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }

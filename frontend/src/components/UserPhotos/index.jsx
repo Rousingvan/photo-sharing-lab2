@@ -6,15 +6,23 @@ import {
   Box,
   Typography,
   Divider,
+  TextField,
+  Button,
 } from "@mui/material";
 
 import "./styles.css";
 import { Link, useParams } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData";
 
-function UserPhotos() {
+const BACKEND_URL =
+  typeof window !== "undefined" && window.location.origin.includes("-3000.")
+    ? window.location.origin.replace("-3000.", "-8081.")
+    : "http://localhost:8081";
+function UserPhotos({ photoRefresh }) {
   const { userId } = useParams();
   const [photos, setPhotos] = useState([]);
+  const [commentTexts, setCommentTexts] = useState({})
+
 
   useEffect(() => {
     fetchModel(`/photosOfUser/${userId}`).then((data) => {
@@ -24,8 +32,36 @@ function UserPhotos() {
         setPhotos([]);
       }
     });
-  }, [userId]);
+  }, [userId, photoRefresh]);
 
+  const handleAddComment = async (photoID) => {
+    try {
+      const response = await
+        fetch(`${BACKEND_URL}/commentsOfPhoto/${photoID}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            comment: commentTexts[photoID] ||
+              ""
+          })
+        })
+      const data = await response.json()
+      if (!response.ok) {
+        alert(data.message || "Khong the gui binh luan")
+        return
+      }
+      setCommentTexts((prev) => ({ ...prev, [photoID]: "" }))
+      const updatedPhotos = await fetchModel(`/photosOfUser/${userId}`)
+      if (updatedPhotos) {
+        setPhotos(updatedPhotos)
+      }
+    } catch (error) {
+      alert("Khong the ket noi server")
+    }
+  }
   const formatDateTime = (isoString) => {
     if (!isoString) return "";
     const date = new Date(isoString);
@@ -53,7 +89,7 @@ function UserPhotos() {
           {/* Hiển thị ảnh */}
           <CardMedia
             component="img"
-            image={`/images/${photo.file_name}`}
+            image={`${BACKEND_URL}/images/${photo.file_name}`}
             alt="User photo"
             sx={{ mt: 1, mb: 2, maxHeight: 400, objectFit: "contain" }}
           />
@@ -97,6 +133,24 @@ function UserPhotos() {
               </Typography>
             )}
           </CardContent>
+          <Box>
+            <TextField
+              size="small"
+              fullWidth
+              placeholder="Viet binh luan..."
+              value={commentTexts[photo._id] || ""}
+              onChange={(e) => setCommentTexts((prev) => ({
+                ...prev,
+                [photo._id]: e.target.value,
+              }))
+              }
+            />
+            <Button
+              variant="contained"
+              onClick={() => handleAddComment(photo._id)}>
+              Gui
+            </Button>
+          </Box>
         </Card>
       ))}
     </Box>

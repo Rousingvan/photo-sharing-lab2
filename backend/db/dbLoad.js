@@ -30,6 +30,8 @@ async function dbLoad() {
       location: user.location,
       description: user.description,
       occupation: user.occupation,
+      login_name: user.last_name.toLocaleLowerCase(),
+      password: "123456"
     });
     try {
       await userObj.save();
@@ -39,7 +41,9 @@ async function dbLoad() {
         "Adding user:",
         user.first_name + " " + user.last_name,
         " with ID ",
-        user.objectID
+        user.objectID,
+        "login_name: ",
+        userObj.login_name,
       );
     } catch (error) {
       console.error("Error create user", error);

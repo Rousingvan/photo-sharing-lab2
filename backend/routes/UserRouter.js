@@ -4,7 +4,58 @@ const mongoose = require("mongoose");
 const models = require("../modelData/models");
 const router = express.Router();
 
-router.post("/", async (request, response) => {});
+router.post("/", async (request, response) => {
+    const {
+        login_name,
+        password,
+        first_name,
+        last_name,
+        location,
+        description,
+        occupation,
+    } = request.body
+    if (!login_name || !login_name.trim()) {
+        return response.status(400).json({ message: "Ten dang nhap khong duoc de trong" })
+    }
+    if (!password || !password.trim()) {
+        return response.status(400).json({ message: "Mat khau khong duoc de trong" })
+    }
+    if (!first_name || !first_name.trim()) {
+        return response.status(400).json({ message: "First name khong duoc de trong" });
+    }
+    if (!last_name || !last_name.trim()) {
+        return response.status(400).json({ message: "Last name khong duoc de trong" });
+    }
+    try {
+        // 2. Kiểm tra trùng login_name
+        const existingUser = await User.findOne({ login_name: login_name.trim() });
+        if (existingUser) {
+            return response.status(400).json({ message: "Ten dang nhap da ton tai" });
+        }
+
+        // 3. Tạo user mới
+        const newUser = await User.create({
+            login_name: login_name.trim(),
+            password: password,
+            first_name: first_name.trim(),
+            last_name: last_name.trim(),
+            location: location || "",
+            description: description || "",
+            occupation: occupation || "",
+        });
+
+        // Response bắt buộc phải có login_name theo yêu cầu chấm test
+        return response.status(200).json({
+            _id: newUser._id,
+            login_name: newUser.login_name,
+            first_name: newUser.first_name,
+            last_name: newUser.last_name,
+        });
+    } catch (error) {
+        console.log(error);
+        return response.status(400).json({ message: "Loi khi dang ky tai khoan" });
+    }
+});
 
 router.get("/list", async (request, response) => {
     try {
